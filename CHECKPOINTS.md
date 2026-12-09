@@ -32,3 +32,15 @@ uvicorn app.main:app --reload
 curl -s -w "\n%{http_code}\n" -X POST http://127.0.0.1:8000/projects -H "Content-Type: application/json" -d '{"name": "ab"}'   # 422
 curl -s -X POST http://127.0.0.1:8000/projects -H "Content-Type: application/json" -d '{"name": "Alpha"}'                     # no internal_note
 ```
+
+## Day 4
+
+```bash
+source .venv/bin/activate
+rm -f workbase.db && alembic upgrade head                 # builds the database from empty
+python -m pytest -q                                       # 5 passed, workbase.db untouched
+uvicorn app.main:app --reload
+curl -s -X POST http://127.0.0.1:8000/projects -H "Content-Type: application/json" -d '{"name": "Alpha"}'
+# stop the server, start it again:
+curl -s http://127.0.0.1:8000/projects                    # the project is still there
+```
