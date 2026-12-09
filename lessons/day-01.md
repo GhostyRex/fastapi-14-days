@@ -25,6 +25,8 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+If pip prints `A new release of pip is available`, you can ignore it for now.
+
 **Validate**
 ```bash
 python -c "import fastapi; print(fastapi.__version__)"
@@ -84,6 +86,8 @@ uvicorn app.main:app --reload
 ```
 
 Open `http://127.0.0.1:8000/docs` in your browser, expand `GET /health` and click Try it out, then Execute. Also open `/redoc`.
+
+Opening the bare address `http://127.0.0.1:8000/` shows `{"detail":"Not Found"}`. That is correct: we only defined `/health`. Your terminal may also log a few 404 lines for `/favicon.ico`. Ignore them.
 
 **Validate** (in a second terminal, with the server still running)
 ```bash
