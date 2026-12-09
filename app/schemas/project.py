@@ -17,9 +17,10 @@ class ProjectCreate(BaseModel):
 
 
 class ProjectUpdate(BaseModel):
-    name: str | None = Field(default=None, min_length=3, max_length=100)
+    # Required columns are typed `str`, so an explicit null is rejected (see TaskUpdate).
+    name: str = Field(default=None, min_length=3, max_length=100)
     description: str | None = Field(default=None, max_length=500)
-    status: ProjectStatus | None = None
+    status: ProjectStatus = None
 
 
 class ProjectRead(BaseModel):

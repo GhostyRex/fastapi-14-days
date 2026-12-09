@@ -56,3 +56,16 @@ curl -s -X POST http://127.0.0.1:8000/projects -H "Content-Type: application/jso
 curl -s -X POST http://127.0.0.1:8000/projects/1/tasks -H "Content-Type: application/json" -d '{"title": "Write spec"}'
 curl -s http://127.0.0.1:8000/projects/1                  # the task is nested in the project
 ```
+
+## Day 6
+
+```bash
+source .venv/bin/activate
+python -m pytest -q                                       # 18 passed
+rm -f workbase.db && alembic upgrade head
+uvicorn app.main:app --reload
+curl -s -X POST http://127.0.0.1:8000/projects -H "Content-Type: application/json" -d '{"name": "Alpha"}'
+curl -s -X POST http://127.0.0.1:8000/projects/1/tasks -H "Content-Type: application/json" -d '{"title": "One"}'
+curl -s -X PATCH http://127.0.0.1:8000/tasks/1 -H "Content-Type: application/json" -d '{"status": "in_progress"}'
+curl -s http://127.0.0.1:8000/projects/1/tasks            # the updated task
+```

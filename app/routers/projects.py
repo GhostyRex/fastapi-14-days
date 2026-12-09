@@ -1,25 +1,14 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import selectinload
 
-from app.core.database import get_db
+from app.dependencies import DbSession, ProjectDep
 from app.models.project import Project
-from app.models.task import Task
 from app.schemas.project import ProjectCreate, ProjectDetail, ProjectRead, ProjectUpdate
-from app.schemas.task import TaskCreate, TaskRead
 
 router = APIRouter(prefix="/projects", tags=["projects"])
-
-DbSession = Annotated[Session, Depends(get_db)]
-
-
-def _find(db: Session, project_id: int) -> Project:
-    project = db.get(Project, project_id)
-    if project is None:
-        raise HTTPException(status_code=404, detail="Project not found")
-    return project
 
 
 @router.get("", response_model=list[ProjectRead])
@@ -47,8 +36,7 @@ def get_project(project_id: int, db: DbSession):
 
 
 @router.put("/{project_id}", response_model=ProjectRead)
-def replace_project(project_id: int, data: ProjectCreate, db: DbSession):
-    project = _find(db, project_id)
+def replace_project(data: ProjectCreate, project: ProjectDep, db: DbSession):
     for field, value in data.model_dump().items():
         setattr(project, field, value)
     db.commit()
@@ -57,8 +45,7 @@ def replace_project(project_id: int, data: ProjectCreate, db: DbSession):
 
 
 @router.patch("/{project_id}", response_model=ProjectRead)
-def update_project(project_id: int, data: ProjectUpdate, db: DbSession):
-    project = _find(db, project_id)
+def update_project(data: ProjectUpdate, project: ProjectDep, db: DbSession):
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(project, field, value)
     db.commit()
@@ -67,17 +54,6 @@ def update_project(project_id: int, data: ProjectUpdate, db: DbSession):
 
 
 @router.delete("/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_project(project_id: int, db: DbSession) -> None:
-    project = _find(db, project_id)
+def delete_project(project: ProjectDep, db: DbSession) -> None:
     db.delete(project)
     db.commit()
-
-
-@router.post("/{project_id}/tasks", status_code=status.HTTP_201_CREATED, response_model=TaskRead)
-def create_task(project_id: int, data: TaskCreate, db: DbSession):
-    _find(db, project_id)
-    task = Task(project_id=project_id, **data.model_dump())
-    db.add(task)
-    db.commit()
-    db.refresh(task)
-    return task
