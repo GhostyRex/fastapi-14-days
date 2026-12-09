@@ -22,3 +22,13 @@ curl -s http://127.0.0.1:8000/projects                                          
 curl -s -w "\n%{http_code}\n" -X POST http://127.0.0.1:8000/projects -H "Content-Type: application/json" -d '{"name": "Alpha"}'   # 201
 curl -s -o /dev/null -w "%{http_code}\n" -X DELETE http://127.0.0.1:8000/projects/1                     # 204
 ```
+
+## Day 3
+
+```bash
+source .venv/bin/activate
+python -m pytest -q                                                                                      # 5 passed
+uvicorn app.main:app --reload
+curl -s -w "\n%{http_code}\n" -X POST http://127.0.0.1:8000/projects -H "Content-Type: application/json" -d '{"name": "ab"}'   # 422
+curl -s -X POST http://127.0.0.1:8000/projects -H "Content-Type: application/json" -d '{"name": "Alpha"}'                     # no internal_note
+```

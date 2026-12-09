@@ -1,0 +1,27 @@
+from enum import StrEnum
+
+from pydantic import BaseModel, Field
+
+
+class ProjectStatus(StrEnum):
+    active = "active"
+    archived = "archived"
+
+
+class ProjectCreate(BaseModel):
+    name: str = Field(min_length=3, max_length=100)
+    description: str | None = Field(default=None, max_length=500)
+    status: ProjectStatus = ProjectStatus.active
+
+
+class ProjectUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=3, max_length=100)
+    description: str | None = Field(default=None, max_length=500)
+    status: ProjectStatus | None = None
+
+
+class ProjectRead(BaseModel):
+    id: int
+    name: str
+    description: str | None = None
+    status: ProjectStatus
