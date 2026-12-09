@@ -44,3 +44,15 @@ curl -s -X POST http://127.0.0.1:8000/projects -H "Content-Type: application/jso
 # stop the server, start it again:
 curl -s http://127.0.0.1:8000/projects                    # the project is still there
 ```
+
+## Day 5
+
+```bash
+source .venv/bin/activate
+rm -f workbase.db && alembic upgrade head                 # builds all five tables
+python -m pytest -q                                       # 9 passed
+uvicorn app.main:app --reload
+curl -s -X POST http://127.0.0.1:8000/projects -H "Content-Type: application/json" -d '{"name": "Alpha"}'
+curl -s -X POST http://127.0.0.1:8000/projects/1/tasks -H "Content-Type: application/json" -d '{"title": "Write spec"}'
+curl -s http://127.0.0.1:8000/projects/1                  # the task is nested in the project
+```

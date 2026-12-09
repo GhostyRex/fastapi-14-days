@@ -2,6 +2,8 @@ from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.task import TaskRead
+
 
 class ProjectStatus(StrEnum):
     active = "active"
@@ -27,3 +29,7 @@ class ProjectRead(BaseModel):
     name: str
     description: str | None = None
     status: ProjectStatus
+
+
+class ProjectDetail(ProjectRead):
+    tasks: list[TaskRead] = []
