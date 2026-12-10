@@ -69,3 +69,14 @@ curl -s -X POST http://127.0.0.1:8000/projects/1/tasks -H "Content-Type: applica
 curl -s -X PATCH http://127.0.0.1:8000/tasks/1 -H "Content-Type: application/json" -d '{"status": "in_progress"}'
 curl -s http://127.0.0.1:8000/projects/1/tasks            # the updated task
 ```
+
+## Day 7
+
+```bash
+source .venv/bin/activate
+python -m pytest -q                                       # 22 passed
+rm -f workbase.db && alembic upgrade head
+uvicorn app.main:app --reload
+curl -s -X POST http://127.0.0.1:8000/auth/register -H "Content-Type: application/json" -d '{"email": "ana@example.com", "full_name": "Ana Silva", "password": "s3cret-pass"}'   # 201, no password in the response
+# registering the same email again returns 409
+```
