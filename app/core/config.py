@@ -8,6 +8,8 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./workbase.db"
     secret_key: str = Field(min_length=32)
     access_token_expire_minutes: int = 30
+    log_level: str = "INFO"
+    cors_origins: list[str] = []
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 

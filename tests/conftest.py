@@ -5,6 +5,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import models  # noqa: F401
+from app.activity import get_session_factory
 from app.core.database import Base, enable_sqlite_foreign_keys, get_db
 from app.core.security import create_access_token
 from app.main import app
@@ -43,6 +44,7 @@ def client(engine):
             session.close()
 
     app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_session_factory] = lambda: TestingSession
     yield TestClient(app)
     app.dependency_overrides.clear()
 

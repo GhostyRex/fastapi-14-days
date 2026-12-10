@@ -34,6 +34,12 @@ page_summary() {
   curl -s "$BASE$2" -H "Authorization: Bearer $1" | python -c 'import sys, json; d = json.load(sys.stdin); print("total=%s titles=%s" % (d["total"], ",".join(t["title"] for t in d["items"])))'
 }
 
+# Usage: activity_summary <token> <path>
+# Prints "total=<n> actions=<action:detail,...>" for a page of activity.
+activity_summary() {
+  curl -s "$BASE$2" -H "Authorization: Bearer $1" | python -c 'import sys, json; d = json.load(sys.stdin); print("total=%s actions=%s" % (d["total"], ",".join("%s:%s" % (a["action"], a["detail"]) for a in d["items"])))'
+}
+
 # Usage: seed_tasks   (on an empty database)
 # Creates workspace 1 (Ana owner, Bob member), project 1 and four tasks. Task 3 is assigned to Bob.
 seed_tasks() {

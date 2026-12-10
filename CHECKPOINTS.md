@@ -133,3 +133,18 @@ source scripts/dev-users.sh
 seed_tasks                                                # a workspace with four tasks
 page_summary $ANA '/projects/1/tasks?status=todo&sort=due_date&limit=2&offset=0'   # total=3 titles=Fix login bug,Review login page
 ```
+
+## Day 12
+
+```bash
+source .venv/bin/activate
+rm -f workbase.db && alembic upgrade head
+python -m pytest -q                                       # 78 passed
+uvicorn app.main:app --reload                             # request lines appear in this terminal
+source scripts/dev-users.sh
+call $ANA POST /workspaces '{"name": "Acme"}'
+call $ANA POST /workspaces/1/projects '{"name": "Alpha"}'
+call $ANA POST /projects/1/tasks '{"title": "Write spec"}'
+call $ANA PATCH /tasks/1 '{"status": "done"}'
+sleep 1; activity_summary $ANA /workspaces/1/activity     # total=2 actions=task.completed:Write spec,task.created:Write spec
+```

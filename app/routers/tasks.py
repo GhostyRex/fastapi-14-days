@@ -2,11 +2,12 @@ from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.dependencies import DbSession, ProjectDep, TaskDep
+from app.activity import RecorderDep
+from app.dependencies import CurrentUser, DbSession, ProjectDep, TaskDep
 from app.models.membership import Membership
 from app.models.task import Task
 from app.pagination import Page, PaginationDep, paginate
-from app.schemas.task import TaskCreate, TaskRead, TaskUpdate
+from app.schemas.task import TaskCreate, TaskRead, TaskStatus, TaskUpdate
 from app.task_filters import TaskFiltersDep
 
 router = APIRouter(tags=["tasks"])
@@ -29,12 +30,15 @@ def _check_assignee(db: Session, workspace_id: int, assignee_id: int | None) -> 
     status_code=status.HTTP_201_CREATED,
     response_model=TaskRead,
 )
-def create_task(data: TaskCreate, project: ProjectDep, db: DbSession):
+def create_task(
+    data: TaskCreate, project: ProjectDep, user: CurrentUser, db: DbSession, recorder: RecorderDep
+):
     _check_assignee(db, project.workspace_id, data.assignee_id)
     task = Task(project_id=project.id, **data.model_dump())
     db.add(task)
     db.commit()
     db.refresh(task)
+    recorder.record(project.workspace_id, user.id, "task.created", task.title)
     return task
 
 
@@ -52,12 +56,18 @@ def get_task(task: TaskDep):
 
 
 @router.patch("/tasks/{task_id}", response_model=TaskRead)
-def update_task(data: TaskUpdate, task: TaskDep, db: DbSession):
-    _check_assignee(db, task.project.workspace_id, data.assignee_id)
+def update_task(
+    data: TaskUpdate, task: TaskDep, user: CurrentUser, db: DbSession, recorder: RecorderDep
+):
+    workspace_id = task.project.workspace_id
+    _check_assignee(db, workspace_id, data.assignee_id)
+    just_completed = data.status == TaskStatus.done and task.status != TaskStatus.done
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(task, field, value)
     db.commit()
     db.refresh(task)
+    if just_completed:
+        recorder.record(workspace_id, user.id, "task.completed", task.title)
     return task
 
 

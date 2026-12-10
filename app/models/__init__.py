@@ -1,3 +1,4 @@
+from app.models.activity_log import ActivityLog  # noqa: F401
 from app.models.comment import Comment  # noqa: F401
 from app.models.membership import Membership  # noqa: F401
 from app.models.project import Project  # noqa: F401
