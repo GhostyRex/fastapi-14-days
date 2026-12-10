@@ -45,7 +45,7 @@ def test_list_tasks_for_a_project(auth_client, workspace_id):
     auth_client.post(f"/projects/{project_id}/tasks", json={"title": "One"})
     auth_client.post(f"/projects/{project_id}/tasks", json={"title": "Two"})
     response = auth_client.get(f"/projects/{project_id}/tasks")
-    assert [task["title"] for task in response.json()] == ["One", "Two"]
+    assert [task["title"] for task in response.json()["items"]] == ["One", "Two"]
 
 
 def test_update_changes_only_the_sent_fields(auth_client, workspace_id):

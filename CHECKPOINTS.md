@@ -121,3 +121,15 @@ call $ANA POST /workspaces '{"name": "Acme"}'
 call $ANA GET /workspaces/99                              # {"error":{"code":"not_found",...}}
 call $ANA POST /workspaces '{"name": ""}'                 # {"error":{"code":"validation_error",...,"details":[...]}}
 ```
+
+## Day 11
+
+```bash
+source .venv/bin/activate
+rm -f workbase.db && alembic upgrade head
+python -m pytest -q                                       # 68 passed
+uvicorn app.main:app --reload
+source scripts/dev-users.sh
+seed_tasks                                                # a workspace with four tasks
+page_summary $ANA '/projects/1/tasks?status=todo&sort=due_date&limit=2&offset=0'   # total=3 titles=Fix login bug,Review login page
+```

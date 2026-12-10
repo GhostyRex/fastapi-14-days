@@ -5,7 +5,9 @@ from sqlalchemy.orm import Session
 from app.dependencies import DbSession, ProjectDep, TaskDep
 from app.models.membership import Membership
 from app.models.task import Task
+from app.pagination import Page, PaginationDep, paginate
 from app.schemas.task import TaskCreate, TaskRead, TaskUpdate
+from app.task_filters import TaskFiltersDep
 
 router = APIRouter(tags=["tasks"])
 
@@ -36,9 +38,12 @@ def create_task(data: TaskCreate, project: ProjectDep, db: DbSession):
     return task
 
 
-@router.get("/projects/{project_id}/tasks", response_model=list[TaskRead])
-def list_tasks(project: ProjectDep, db: DbSession):
-    return db.scalars(select(Task).where(Task.project_id == project.id).order_by(Task.id)).all()
+@router.get("/projects/{project_id}/tasks", response_model=Page[TaskRead])
+def list_tasks(
+    project: ProjectDep, db: DbSession, filters: TaskFiltersDep, page: PaginationDep
+):
+    query = filters.apply(select(Task).where(Task.project_id == project.id))
+    return paginate(db, query, page)
 
 
 @router.get("/tasks/{task_id}", response_model=TaskRead)

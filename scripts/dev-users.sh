@@ -27,3 +27,22 @@ call() {
     curl -s -w "\n%{http_code}\n" -X "$method" "$BASE$path" -H "Authorization: Bearer $token"
   fi
 }
+
+# Usage: page_summary <token> <path>
+# Prints "total=<n> titles=<title,title,...>" for a page of tasks.
+page_summary() {
+  curl -s "$BASE$2" -H "Authorization: Bearer $1" | python -c 'import sys, json; d = json.load(sys.stdin); print("total=%s titles=%s" % (d["total"], ",".join(t["title"] for t in d["items"])))'
+}
+
+# Usage: seed_tasks   (on an empty database)
+# Creates workspace 1 (Ana owner, Bob member), project 1 and four tasks. Task 3 is assigned to Bob.
+seed_tasks() {
+  call $ANA POST /workspaces '{"name": "Acme"}' > /dev/null
+  call $ANA POST /workspaces/1/members '{"email": "bob@example.com"}' > /dev/null
+  call $ANA POST /workspaces/1/projects '{"name": "Alpha"}' > /dev/null
+  call $ANA POST /projects/1/tasks '{"title": "Write spec", "priority": "high", "due_date": "2030-03-01"}' > /dev/null
+  call $ANA POST /projects/1/tasks '{"title": "Fix login bug", "due_date": "2030-01-01"}' > /dev/null
+  call $ANA POST /projects/1/tasks '{"title": "Deploy", "status": "done", "priority": "high"}' > /dev/null
+  call $ANA POST /projects/1/tasks '{"title": "Review login page", "priority": "low", "due_date": "2030-02-01"}' > /dev/null
+  call $ANA PATCH /tasks/3 '{"assignee_id": 2}' > /dev/null
+}
