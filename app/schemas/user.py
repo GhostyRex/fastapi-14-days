@@ -12,6 +12,10 @@ class UserCreate(BaseModel):
         return value.lower()
 
 
+class UserUpdate(BaseModel):
+    full_name: str = Field(default=None, min_length=1, max_length=100)
+
+
 class UserRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

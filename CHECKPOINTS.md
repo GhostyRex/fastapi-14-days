@@ -80,3 +80,16 @@ uvicorn app.main:app --reload
 curl -s -X POST http://127.0.0.1:8000/auth/register -H "Content-Type: application/json" -d '{"email": "ana@example.com", "full_name": "Ana Silva", "password": "s3cret-pass"}'   # 201, no password in the response
 # registering the same email again returns 409
 ```
+
+## Day 8
+
+```bash
+source .venv/bin/activate
+cp .env.example .env     # then put a real random SECRET_KEY in .env (see the lesson)
+python -m pytest -q                                       # 29 passed
+rm -f workbase.db && alembic upgrade head
+uvicorn app.main:app --reload
+# register, log in (POST /auth/login with username=<email>&password=...), then:
+curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/users/me
+curl -s -w "\n%{http_code}\n" http://127.0.0.1:8000/projects     # 401 without a token
+```

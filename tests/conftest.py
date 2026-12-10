@@ -6,7 +6,9 @@ from sqlalchemy.pool import StaticPool
 
 from app import models  # noqa: F401
 from app.core.database import Base, enable_sqlite_foreign_keys, get_db
+from app.core.security import create_access_token
 from app.main import app
+from app.models.user import User
 
 
 @pytest.fixture
@@ -43,3 +45,12 @@ def client(engine):
     app.dependency_overrides[get_db] = override_get_db
     yield TestClient(app)
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def auth_client(client, db):
+    user = User(email="tester@example.com", full_name="Tester", hashed_password="not-used")
+    db.add(user)
+    db.commit()
+    token = create_access_token(user.id)
+    return TestClient(app, headers={"Authorization": f"Bearer {token}"})
