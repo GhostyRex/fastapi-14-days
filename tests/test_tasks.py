@@ -3,20 +3,19 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from app.models.task import Task
-from app.models.user import User
 
 
-def _make_project(auth_client, name="Alpha"):
-    return auth_client.post("/projects", json={"name": name}).json()["id"]
+def _make_project(client, workspace_id, name="Alpha"):
+    return client.post(f"/workspaces/{workspace_id}/projects", json={"name": name}).json()["id"]
 
 
-def _make_task(auth_client, title="Write spec"):
-    project_id = _make_project(auth_client)
-    return auth_client.post(f"/projects/{project_id}/tasks", json={"title": title}).json()["id"]
+def _make_task(client, workspace_id, title="Write spec"):
+    project_id = _make_project(client, workspace_id)
+    return client.post(f"/projects/{project_id}/tasks", json={"title": title}).json()["id"]
 
 
-def test_created_task_appears_nested_in_project(auth_client):
-    project_id = _make_project(auth_client)
+def test_created_task_appears_nested_in_project(auth_client, workspace_id):
+    project_id = _make_project(auth_client, workspace_id)
     response = auth_client.post(f"/projects/{project_id}/tasks", json={"title": "Write spec"})
     assert response.status_code == 201
     project = auth_client.get(f"/projects/{project_id}").json()
@@ -34,63 +33,63 @@ def test_foreign_key_is_enforced(db):
         db.commit()
 
 
-def test_deleting_a_project_deletes_its_tasks(auth_client, db):
-    project_id = _make_project(auth_client)
+def test_deleting_a_project_deletes_its_tasks(auth_client, db, workspace_id):
+    project_id = _make_project(auth_client, workspace_id)
     auth_client.post(f"/projects/{project_id}/tasks", json={"title": "Write spec"})
     assert auth_client.delete(f"/projects/{project_id}").status_code == 204
     assert db.scalars(select(Task)).all() == []
 
 
-def test_list_tasks_for_a_project(auth_client):
-    project_id = _make_project(auth_client)
+def test_list_tasks_for_a_project(auth_client, workspace_id):
+    project_id = _make_project(auth_client, workspace_id)
     auth_client.post(f"/projects/{project_id}/tasks", json={"title": "One"})
     auth_client.post(f"/projects/{project_id}/tasks", json={"title": "Two"})
     response = auth_client.get(f"/projects/{project_id}/tasks")
     assert [task["title"] for task in response.json()] == ["One", "Two"]
 
 
-def test_update_changes_only_the_sent_fields(auth_client):
-    task_id = _make_task(auth_client)
+def test_update_changes_only_the_sent_fields(auth_client, workspace_id):
+    task_id = _make_task(auth_client, workspace_id)
     response = auth_client.patch(f"/tasks/{task_id}", json={"status": "in_progress"})
     assert response.status_code == 200
     assert response.json()["status"] == "in_progress"
     assert response.json()["title"] == "Write spec"
 
 
-def test_invalid_status_is_rejected(auth_client):
-    task_id = _make_task(auth_client)
+def test_invalid_status_is_rejected(auth_client, workspace_id):
+    task_id = _make_task(auth_client, workspace_id)
     response = auth_client.patch(f"/tasks/{task_id}", json={"status": "finished"})
     assert response.status_code == 422
 
 
-def test_null_title_is_rejected(auth_client):
-    task_id = _make_task(auth_client)
+def test_null_title_is_rejected(auth_client, workspace_id):
+    task_id = _make_task(auth_client, workspace_id)
     response = auth_client.patch(f"/tasks/{task_id}", json={"title": None})
     assert response.status_code == 422
 
 
-def test_missing_assignee_is_rejected(auth_client):
-    task_id = _make_task(auth_client)
+def test_unknown_assignee_is_rejected(auth_client, workspace_id):
+    task_id = _make_task(auth_client, workspace_id)
     response = auth_client.patch(f"/tasks/{task_id}", json={"assignee_id": 999})
     assert response.status_code == 422
-    assert response.json()["detail"] == "Assignee not found"
+    assert response.json()["detail"] == "Assignee must be a member of the workspace"
 
 
-def test_existing_user_can_be_assigned(auth_client, db):
-    user = User(email="ana@example.com", full_name="Ana", hashed_password="x")
-    db.add(user)
-    db.commit()
-    task_id = _make_task(auth_client)
-    response = auth_client.patch(f"/tasks/{task_id}", json={"assignee_id": user.id})
+def test_a_member_can_be_assigned(auth_client, make_client, workspace_id):
+    bob = make_client("bob@example.com", "Bob")
+    bob_id = bob.get("/users/me").json()["id"]
+    auth_client.post(f"/workspaces/{workspace_id}/members", json={"email": "bob@example.com"})
+    task_id = _make_task(auth_client, workspace_id)
+    response = auth_client.patch(f"/tasks/{task_id}", json={"assignee_id": bob_id})
     assert response.status_code == 200
-    assert response.json()["assignee_id"] == user.id
+    assert response.json()["assignee_id"] == bob_id
 
 
 def test_missing_task_returns_404(auth_client):
     assert auth_client.get("/tasks/999").status_code == 404
 
 
-def test_delete_task(auth_client):
-    task_id = _make_task(auth_client)
+def test_delete_task(auth_client, workspace_id):
+    task_id = _make_task(auth_client, workspace_id)
     assert auth_client.delete(f"/tasks/{task_id}").status_code == 204
     assert auth_client.get(f"/tasks/{task_id}").status_code == 404

@@ -93,3 +93,18 @@ uvicorn app.main:app --reload
 curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/users/me
 curl -s -w "\n%{http_code}\n" http://127.0.0.1:8000/projects     # 401 without a token
 ```
+
+## Day 9
+
+```bash
+source .venv/bin/activate
+rm -f workbase.db && alembic upgrade head
+python -m pytest -q                                       # 44 passed
+uvicorn app.main:app --reload
+source scripts/dev-users.sh                               # sets $ANA, $BOB and $CAROL
+call $ANA POST /workspaces '{"name": "Acme"}'             # 201, role owner
+call $BOB GET /workspaces/1                               # 404: Bob is not a member
+call $ANA POST /workspaces/1/members '{"email": "bob@example.com"}'
+call $BOB POST /workspaces/1/projects '{"name": "Alpha"}' # 201
+call $BOB DELETE /projects/1                              # 403: only owners delete
+```

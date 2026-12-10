@@ -48,9 +48,24 @@ def client(engine):
 
 
 @pytest.fixture
-def auth_client(client, db):
-    user = User(email="tester@example.com", full_name="Tester", hashed_password="not-used")
-    db.add(user)
-    db.commit()
-    token = create_access_token(user.id)
-    return TestClient(app, headers={"Authorization": f"Bearer {token}"})
+def make_client(client, db):
+    """Returns a function that creates a user and a client logged in as that user."""
+
+    def _make(email, full_name="Test User"):
+        user = User(email=email, full_name=full_name, hashed_password="not-used")
+        db.add(user)
+        db.commit()
+        token = create_access_token(user.id)
+        return TestClient(app, headers={"Authorization": f"Bearer {token}"})
+
+    return _make
+
+
+@pytest.fixture
+def auth_client(make_client):
+    return make_client("tester@example.com", "Tester")
+
+
+@pytest.fixture
+def workspace_id(auth_client):
+    return auth_client.post("/workspaces", json={"name": "Acme"}).json()["id"]

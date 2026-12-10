@@ -40,8 +40,9 @@ def test_token_opens_the_me_endpoint(client):
 
 
 def test_protected_routes_require_a_token(client):
-    assert client.get("/projects").status_code == 401
-    assert client.post("/projects", json={"name": "Alpha"}).status_code == 401
+    assert client.get("/workspaces").status_code == 401
+    assert client.post("/workspaces", json={"name": "Acme"}).status_code == 401
+    assert client.get("/projects/1").status_code == 401
     assert client.get("/tasks/1").status_code == 401
     assert client.get("/users/me").status_code == 401
 
