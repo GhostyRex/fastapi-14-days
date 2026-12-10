@@ -23,13 +23,13 @@ def test_wrong_password_is_rejected(client):
     client.post("/auth/register", json=REGISTRATION)
     response = client.post("/auth/login", data={**LOGIN, "password": "wrong-pass"})
     assert response.status_code == 401
-    assert response.json()["detail"] == "Incorrect email or password"
+    assert response.json()["error"]["message"] == "Incorrect email or password"
 
 
 def test_unknown_email_gets_the_same_answer(client):
     response = client.post("/auth/login", data={**LOGIN, "username": "nobody@example.com"})
     assert response.status_code == 401
-    assert response.json()["detail"] == "Incorrect email or password"
+    assert response.json()["error"]["message"] == "Incorrect email or password"
 
 
 def test_token_opens_the_me_endpoint(client):

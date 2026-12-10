@@ -108,3 +108,16 @@ call $ANA POST /workspaces/1/members '{"email": "bob@example.com"}'
 call $BOB POST /workspaces/1/projects '{"name": "Alpha"}' # 201
 call $BOB DELETE /projects/1                              # 403: only owners delete
 ```
+
+## Day 10
+
+```bash
+source .venv/bin/activate
+rm -f workbase.db && alembic upgrade head
+python -m pytest -q                                       # 57 passed
+uvicorn app.main:app --reload
+source scripts/dev-users.sh
+call $ANA POST /workspaces '{"name": "Acme"}'
+call $ANA GET /workspaces/99                              # {"error":{"code":"not_found",...}}
+call $ANA POST /workspaces '{"name": ""}'                 # {"error":{"code":"validation_error",...,"details":[...]}}
+```

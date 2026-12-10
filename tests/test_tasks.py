@@ -72,7 +72,7 @@ def test_unknown_assignee_is_rejected(auth_client, workspace_id):
     task_id = _make_task(auth_client, workspace_id)
     response = auth_client.patch(f"/tasks/{task_id}", json={"assignee_id": 999})
     assert response.status_code == 422
-    assert response.json()["detail"] == "Assignee must be a member of the workspace"
+    assert response.json()["error"]["message"] == "Assignee must be a member of the workspace"
 
 
 def test_a_member_can_be_assigned(auth_client, make_client, workspace_id):

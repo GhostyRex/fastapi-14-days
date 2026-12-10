@@ -56,7 +56,7 @@ def test_last_owner_cannot_be_removed(auth_client, workspace_id):
     url = f"/workspaces/{workspace_id}/members/{_me(auth_client)}"
     response = auth_client.delete(url)
     assert response.status_code == 409
-    assert response.json()["detail"] == "A workspace needs at least one owner"
+    assert response.json()["error"]["message"] == "A workspace needs at least one owner"
 
 
 def test_owner_can_remove_a_member(auth_client, make_client, workspace_id):
