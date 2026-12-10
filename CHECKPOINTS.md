@@ -148,3 +148,14 @@ call $ANA POST /projects/1/tasks '{"title": "Write spec"}'
 call $ANA PATCH /tasks/1 '{"status": "done"}'
 sleep 1; activity_summary $ANA /workspaces/1/activity     # total=2 actions=task.completed:Write spec,task.created:Write spec
 ```
+
+## Day 13
+
+```bash
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest -q --durations=5                         # 94 passed, fast
+python -m pytest -q --cov=app --cov-report=term-missing   # TOTAL 100%
+python -m pytest -q --cov=app --cov-fail-under=100        # exit code 0
+python -m pytest -q -k expired                            # 1 passed, 93 deselected
+```

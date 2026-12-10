@@ -1,15 +1,25 @@
 import pytest
 from fastapi.testclient import TestClient
+from pwdlib import PasswordHash
+from pwdlib.hashers.argon2 import Argon2Hasher
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import models  # noqa: F401
 from app.activity import get_session_factory
+from app.core import security
 from app.core.database import Base, enable_sqlite_foreign_keys, get_db
 from app.core.security import create_access_token
 from app.main import app
 from app.models.user import User
+
+
+@pytest.fixture(autouse=True)
+def fast_password_hashing(monkeypatch):
+    """Argon2 is slow on purpose. In tests we use cheap settings so the suite stays fast."""
+    cheap = PasswordHash((Argon2Hasher(time_cost=1, memory_cost=1024, parallelism=1),))
+    monkeypatch.setattr(security, "_password_hash", cheap)
 
 
 @pytest.fixture
