@@ -29,7 +29,7 @@ A suite that takes minutes is a suite that nobody runs. But do not guess what is
 python -m pytest -q --durations=8
 ```
 
-Look at the list under `slowest 8 durations`. Almost certainly it is dominated by tests that register or log in a user. That is not a bug: Argon2 is **slow on purpose**, so an attacker cannot guess passwords quickly (Day 7). But in tests, hashing a throwaway password at full strength 30 times is just waiting.
+Look at the list under `slowest 8 durations`. On many machines the list is led by tests that register or log in a user. Whatever your list shows, fix the top of it first. That is not a bug: Argon2 is **slow on purpose**, so an attacker cannot guess passwords quickly (Day 7). But in tests, hashing a throwaway password at full strength 30 times is just waiting.
 
 The fix has a strict rule: **production keeps the strong setting. Only the tests use a cheap one.** An automatic fixture swaps the hasher for every test. The hashes it makes are still real Argon2id hashes, only with lower costs:
 
@@ -126,7 +126,7 @@ def workspace_id(auth_client):
 ```bash
 python -m pytest -q --durations=5
 ```
-Expected: a final line starting with `78 passed`, and the tests that register or log in users no longer lead the `slowest` list. The whole run should be well under 30 seconds.
+Expected: a final line starting with `78 passed`, and the tests that register or log in users no longer lead the `slowest` list. On a normal laptop the whole run takes a few seconds. If yours takes far longer, something else is probably using your computer's CPU, and that is worth finding out.
 
 **Recap**
 1. Why measure with `--durations` before changing anything?
@@ -447,7 +447,7 @@ Write `tests/test_permission_matrix.py`: one **parametrized** test that tries to
 
 ## Done when
 
-- `python -m pytest` passes in well under 30 seconds, with far more than 25 tests
+- `python -m pytest` passes in seconds, not minutes, with far more than 25 tests
 - Tests cover authentication, tasks, comments and permissions
 - You can read a coverage report and name what was missing
 - Your work is committed. Run `scripts/student-finish-day.sh 13`.
