@@ -14,7 +14,14 @@ from app.schemas.user import UserCreate, UserRead
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
-@router.post("/register", status_code=status.HTTP_201_CREATED, response_model=UserRead)
+@router.post(
+    "/register",
+    status_code=status.HTTP_201_CREATED,
+    response_model=UserRead,
+    summary="Register a new user",
+    description="Creates an account. The email is stored in lowercase and the password only as a hash.",
+    responses={409: {"description": "That email is already registered"}},
+)
 def register(data: UserCreate, db: DbSession):
     user = User(
         email=data.email,
@@ -31,7 +38,13 @@ def register(data: UserCreate, db: DbSession):
     return user
 
 
-@router.post("/login", response_model=Token)
+@router.post(
+    "/login",
+    response_model=Token,
+    summary="Log in and get an access token",
+    description="Send your email as `username`, with your password, as a form. Use the token as `Authorization: Bearer <token>`.",
+    responses={401: {"description": "Wrong email or password"}},
+)
 def login(form: Annotated[OAuth2PasswordRequestForm, Depends()], db: DbSession):
     user = db.scalars(select(User).where(User.email == form.username.lower())).first()
     password_ok = verify_password(form.password, user.hashed_password if user else DUMMY_HASH)

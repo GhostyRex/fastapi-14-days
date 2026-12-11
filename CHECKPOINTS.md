@@ -159,3 +159,12 @@ python -m pytest -q --cov=app --cov-report=term-missing   # TOTAL 100%
 python -m pytest -q --cov=app --cov-fail-under=100        # exit code 0
 python -m pytest -q -k expired                            # 1 passed, 93 deselected
 ```
+
+## Day 14
+
+```bash
+source .venv/bin/activate
+python -m pytest -q                                       # 101 passed
+bash scripts/verify-clean-clone.sh                        # ends with "Clean clone check passed"
+uvicorn app.main:app --reload                             # then open http://127.0.0.1:8000/docs
+```
