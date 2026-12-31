@@ -193,7 +193,7 @@ print(client.get("/square/abc").status_code)
 
 ## Try it
 
-Change the detail message, save, and call slash projects slash one again with curl. Then change it back to Project not found.
+Change the detail message, save, and reload slash projects slash one in the browser. Then change it back to Project not found.
 
 ## Practise more
 

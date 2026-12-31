@@ -23,6 +23,7 @@ python practice/day-13/02-reading-coverage/assert_bug.py
 python practice/day-13/02-reading-coverage/branch_bug.py
 python practice/day-13/02-reading-coverage/exercise_1_both_branches.py
 python -m pytest -q --cov=app --cov-report=html
+python -m http.server 8000 --directory htmlcov
 ```
 
 ## Workbase: what this lecture adds
@@ -106,7 +107,7 @@ app/schemas/workspace.py        16      0   100%
 app/task_filters.py             33      0   100%
 ----------------------------------------------------------
 TOTAL                          659     13    98%
-78 passed in 4.31s
+78 passed in 2.92s
 ```
 
 ## Bug fixes
@@ -160,7 +161,7 @@ if __name__ == "__main__":
 
 ## Try it
 
-Open htmlcov slash index dot html in your browser, and click app slash core slash security dot py.
+Start the same server, click app slash routers slash tasks dot py, and find the one red line.
 
 ## Practise more
 

@@ -22,11 +22,10 @@ python practice/day-01/03-running-the-server-and-the-docs/example_d01_l03_01.py
 python practice/day-01/03-running-the-server-and-the-docs/example_d01_l03_02.py
 uvicorn app.main:app --reload
 curl -s http://127.0.0.1:8000/health
-curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/docs
-curl -s http://127.0.0.1:8000/
 python practice/day-01/03-running-the-server-and-the-docs/url_bug.py
 python practice/day-01/03-running-the-server-and-the-docs/import_string_bug.py
 python practice/day-01/03-running-the-server-and-the-docs/exercise_1_status.py
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/docs
 ```
 
 ## Examples

@@ -354,7 +354,7 @@ def list_tasks(
     filters: TaskFiltersDep,
     page: PaginationDep,
 ):
-    """Give a project's tasks, in id order."""
+    """Filter, sort and page a project's tasks."""
     query = filters.apply(
         select(Task).where(
             Task.project_id == project.id

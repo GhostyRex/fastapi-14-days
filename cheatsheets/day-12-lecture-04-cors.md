@@ -21,6 +21,8 @@ python practice/day-12/04-cors/example_d12_l04_02.py
 python practice/day-12/04-cors/star_bug.py
 python practice/day-12/04-cors/json_bug.py
 python practice/day-12/04-cors/exercise_1_ports.py
+uvicorn app.main:app
+uvicorn front:app --app-dir practice/day-12/04-cors --port 3000
 uvicorn app.main:app --env-file practice/day-12/04-cors/cors.env
 curl -s -i -X OPTIONS http://127.0.0.1:8000/workspaces -H 'Origin: http://localhost:3000' -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: authorization' | grep -i access-control-allow-origin
 curl -s -i -X OPTIONS http://127.0.0.1:8000/workspaces -H 'Origin: http://evil.example' -H 'Access-Control-Request-Method: GET' | grep -i -c access-control-allow-origin
@@ -96,6 +98,37 @@ Output:
 An empty list, the default, then the one origin. Empty means no browser front end is allowed at all.
 
 ## Workbase: what this lecture adds
+
+### `front.py`: a tiny front end on another origin
+
+```python
+# path: fastapi-in-14-days/practice/day-12/04-cors/front.py
+from fastapi import FastAPI
+
+# HTMLResponse sends text as a web page.
+from fastapi.responses import HTMLResponse
+
+PAGE = """<h1>Calling the API...</h1>
+
+<script>
+const box = document.querySelector("h1")
+fetch("http://localhost:8000/health")
+  .then((reply) => reply.json())
+  .then((data) => {
+    box.textContent = "API says: " + data.status
+  })
+  .catch(() => {
+    box.textContent = "The browser blocked it"
+  })
+
+</script>"""
+app = FastAPI()
+
+@app.get("/", response_class=HTMLResponse)
+def front() -> str:
+    """Give the page."""
+    return PAGE
+```
 
 ### `cors.env`: one allowed origin, for this run
 

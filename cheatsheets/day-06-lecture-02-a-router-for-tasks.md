@@ -382,7 +382,7 @@ print(sorted(app.openapi()["paths"]))
 
 ## Try it
 
-Start the server, open slash docs, and see the new tasks section next to projects.
+Start the server, open slash docs, and use Try it out on list tasks, with project id one.
 
 ## Practise more
 

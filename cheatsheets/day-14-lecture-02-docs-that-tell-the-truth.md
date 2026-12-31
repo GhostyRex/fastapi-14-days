@@ -16,6 +16,7 @@
 
 ```bash
 mkdir -p practice/day-14/02-docs-that-tell-the-truth
+uvicorn app.main:app --reload
 python practice/day-14/02-docs-that-tell-the-truth/example_d14_l02_01.py
 python practice/day-14/02-docs-that-tell-the-truth/example_d14_l02_02.py
 python practice/day-14/02-docs-that-tell-the-truth/subset_bug.py
@@ -423,7 +424,7 @@ Expected:
 ```text
 ........................................................................ [ 72%]
 ...........................                                              [100%]
-99 passed in 4.74s
+99 passed in 3.48s
 ```
 
 ## Bug fixes

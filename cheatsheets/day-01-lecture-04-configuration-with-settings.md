@@ -24,10 +24,10 @@ cp .env.example .env
 python practice/day-01/04-configuration-with-settings/name_bug.py
 python practice/day-01/04-configuration-with-settings/type_bug.py
 python practice/day-01/04-configuration-with-settings/exercise_1_debug.py
-APP_NAME='Test API' uvicorn app.main:app --port 8001
-curl -s http://127.0.0.1:8001/openapi.json | head -c 66
-uvicorn app.main:app --port 8001
-curl -s http://127.0.0.1:8001/openapi.json | head -c 70
+APP_NAME='Test API' uvicorn app.main:app
+curl -s http://127.0.0.1:8000/openapi.json | head -c 66
+uvicorn app.main:app
+curl -s http://127.0.0.1:8000/openapi.json | head -c 70
 ```
 
 ## Examples

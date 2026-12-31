@@ -399,7 +399,7 @@ except ValidationError as error:
 
 ## Try it
 
-Start the server, open slash docs, open post slash projects, click Schema, and find your rules. pydantic put them in the docs for free.
+Start the server, open slash docs, open post slash projects, click Schema, and find the same rules there.
 
 ## Practise more
 

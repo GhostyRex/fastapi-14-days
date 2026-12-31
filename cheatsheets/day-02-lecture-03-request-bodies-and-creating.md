@@ -269,7 +269,7 @@ print(response.status_code, response.json())
 
 ## Try it
 
-Start the server, open slash docs, and use Try it out on post slash projects to create a project with a description.
+Start the server, open slash docs, and use Try it out on post slash projects. This time, change the example to a name and a description of your own.
 
 ## Practise more
 

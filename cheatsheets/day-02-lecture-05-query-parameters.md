@@ -226,7 +226,7 @@ print(ada["message"])
 
 ## Try it
 
-Run the seed script on a running server, then compare slash projects question mark limit equals one with plain slash projects.
+Run the seed script on a running server. Then, in the browser, open plain slash projects, and slash projects question mark limit equals abc.
 
 ## Practise more
 
